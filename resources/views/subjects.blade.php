@@ -39,7 +39,7 @@
 
 <div class="card">
     <div class="table-responsive">
-        <table class="table mb-0 align-middle table-stack tbl-clean">
+        <table class="table mb-0 align-middle table-stack tbl-clean mcard">
             <thead>
             <tr><th style="width:3rem">#</th><th>Subject Name</th><th>Subject Code</th><th>Assigned Classes</th>@if($isHm)<th class="text-end">Actions</th>@endif</tr>
             </thead>
@@ -58,14 +58,14 @@
                             data-class-ids="{{ json_encode($ids) }}" data-protected-ids="{{ json_encode($protected[$s->id] ?? []) }}">
                         <i class="bi bi-people me-1"></i>Manage
                     </button>
-                    <button type="button" class="ibtn" title="Edit" aria-label="Edit {{ $s->name }}" data-bs-toggle="modal" data-bs-target="#editSubjectModal"
+                    <button type="button" class="ibtn ibtn-edit" title="Edit" aria-label="Edit {{ $s->name }}" data-bs-toggle="modal" data-bs-target="#editSubjectModal"
                             data-subject-id="{{ $s->id }}" data-subject-name="{{ $s->name }}" data-subject-code="{{ $s->subject_code }}">
-                        <i class="bi bi-pencil"></i>
+                        <i class="bi bi-pencil"></i><span class="ibtn-lbl">Edit</span>
                     </button>
                     <form method="POST" class="d-inline" action="{{ route('delete_subject', ['subject_id' => $s->id]) }}"
                           onsubmit="return appConfirm(this, 'Delete subject \'{{ addslashes($s->name) }}\' completely from the system? This cannot be undone.', {okText: 'Delete', icon: 'bi-trash'});">
                         @csrf
-                        <button class="ibtn ibtn-danger" title="Delete" aria-label="Delete {{ $s->name }}"><i class="bi bi-trash"></i></button>
+                        <button class="ibtn ibtn-danger" title="Delete" aria-label="Delete {{ $s->name }}"><i class="bi bi-trash"></i><span class="ibtn-lbl">Delete</span></button>
                     </form>
                 </div></td>
                 @endif

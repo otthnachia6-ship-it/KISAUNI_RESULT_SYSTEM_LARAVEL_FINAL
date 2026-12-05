@@ -314,6 +314,14 @@ body {
 /* Student card extras: hidden on desktop, shown only in the phone card view (see stu-table below) */
 .ibtn-lbl { display: none; }
 .stu-ava { display: none; }
+/* Semantic colours for the icon action buttons (CRUD) - visible on BOTH desktop and phone.
+   Blue = view/history, Green = edit/activate/restore, Red = delete/remove/deactivate. */
+.ibtn-view, .ibtn-hist { color: #2563eb; }
+.ibtn-edit { color: #15803d; }
+.ibtn-danger { color: #dc2626; }
+.ibtn-ok { color: #15803d; }
+.ibtn-view:hover, .ibtn-view:focus-visible, .ibtn-hist:hover, .ibtn-hist:focus-visible { background: #e8f0ff; color: #2563eb; }
+.ibtn-edit:hover, .ibtn-edit:focus-visible { background: #e7f6ec; color: #15803d; }
 .chip {
     display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
     padding: .24rem .65rem; border-radius: 50rem; font-size: .74rem; font-weight: 600;
@@ -1262,6 +1270,60 @@ html[data-theme="dark"] .modal-backdrop { opacity: .6; }
     html[data-theme="dark"] .stu-table td.stu-gender--b { background: #17264a; }
     html[data-theme="dark"] .stu-table .stu-ava--g,
     html[data-theme="dark"] .stu-table td.stu-gender--g { background: #3a1730; }
+}
+
+/* ---------- Other list tables on phones: a card per row (Users, Review & Approval, Subjects, Classes) ----------
+   Shared .mcard treatment, matching the Students cards. Scoped to .mcard and inside the phone
+   breakpoint, so desktop (>575.98px) and every other table are completely unchanged. */
+@media screen and (max-width: 575.98px) {
+    .mcard tbody tr {
+        border: 1px solid var(--border); border-radius: 12px; background: #fff;
+        box-shadow: 0 1px 2px rgba(15,27,61,.06);
+        padding: .7rem .85rem !important; margin-bottom: .6rem;
+    }
+    .mcard tbody tr:last-child { margin-bottom: 0; }
+
+    /* data cells flow inline as chips / short text; no uppercase column labels */
+    .mcard tbody td {
+        display: inline-flex; align-items: center; width: auto;
+        padding: .12rem 0 !important; margin: .15rem .5rem .15rem 0;
+        border: 0 !important; text-align: left !important; background: transparent !important;
+    }
+    .mcard tbody td::before { content: none !important; }
+
+    /* title (name / class / subject) on its own full line */
+    .mcard tbody td.stack-head {
+        display: block; width: 100%; margin: 0 0 .25rem;
+        font-size: 1.02rem; font-weight: 700; text-align: left !important;
+    }
+    .mcard tbody td[data-label="#"] { display: none; } /* row number not needed on phones */
+    .mcard tbody td[data-label="Students"]::after { content: " students"; color: var(--muted); margin-left: .25rem; } /* phone-only unit (desktop has the column header) */
+
+    /* one-cell message rows (e.g. "No results submitted yet.") */
+    .mcard tbody td[colspan] { display: block; width: 100%; text-align: center !important; margin: 0; }
+
+    /* actions: own full line, comfortable labelled buttons that wrap */
+    .mcard tbody td.stack-actions {
+        display: block; width: 100%;
+        margin-top: .35rem; padding: .55rem 0 0 !important;
+        border-top: 1px dashed var(--border) !important;
+    }
+    .mcard td.stack-actions .acts { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: .5rem; }
+    .mcard .acts .ibtn {
+        width: auto; height: auto; min-height: 42px; padding: .4rem .85rem;
+        border: 1px solid var(--border); border-radius: 10px; gap: .4rem;
+        font-size: .82rem; font-weight: 600; flex: 0 0 auto;
+    }
+    .mcard .acts .btn { min-height: 42px; }                            /* subjects "Manage" */
+    .mcard td.stack-actions > .btn { display: block; width: 100%; min-height: 44px; } /* review: single button */
+    .mcard .ibtn-lbl { display: inline; }
+    .mcard .acts .ibtn-view,
+    .mcard .acts .ibtn-hist   { color: #2563eb; border-color: rgba(37,99,235,.3); background: rgba(37,99,235,.06); }
+    .mcard .acts .ibtn-edit   { color: #15803d; border-color: rgba(21,128,61,.3); background: rgba(21,128,61,.06); }
+    .mcard .acts .ibtn-ok     { color: #15803d; border-color: rgba(21,128,61,.3); background: rgba(21,128,61,.06); }
+    .mcard .acts .ibtn-danger { color: #dc2626; border-color: rgba(220,38,38,.3); background: rgba(220,38,38,.06); }
+
+    html[data-theme="dark"] .mcard tbody tr { background: #131d33; border-color: #223049; }
 }
 
 /* ---------- Touch comfort (phones and small tablets): easy-to-tap controls ----------

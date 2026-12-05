@@ -75,7 +75,7 @@
         <span class="small text-muted" id="classCount">Showing {{ count($classes) }} of {{ count($classes) }} classes</span>
     </div>
     <div class="table-responsive">
-        <table id="classesTable" class="table align-middle mb-0 table-stack tbl-clean">
+        <table id="classesTable" class="table align-middle mb-0 table-stack tbl-clean mcard">
             <thead>
                 <tr><th>Class</th><th>Class Teacher</th><th>Students</th><th>Status</th><th class="text-end">Actions</th></tr>
             </thead>
@@ -97,20 +97,20 @@
                     <td data-label="Students" class="cell-muted">{{ $c->student_count }}</td>
                     <td data-label="Status"><span class="chip chip--ok">Active</span></td>
                     <td class="text-end stack-actions"><div class="acts">
-                        <a href="{{ route('students', ['class_id' => $c->id]) }}" class="ibtn" title="View students" aria-label="View students in {{ $c->name }}"><i class="bi bi-eye"></i></a>
-                        <button type="button" class="ibtn" title="Edit class teacher" aria-label="Edit class teacher of {{ $c->name }}"
+                        <a href="{{ route('students', ['class_id' => $c->id]) }}" class="ibtn ibtn-view" title="View students" aria-label="View students in {{ $c->name }}"><i class="bi bi-eye"></i><span class="ibtn-lbl">View</span></a>
+                        <button type="button" class="ibtn ibtn-edit" title="Edit class teacher" aria-label="Edit class teacher of {{ $c->name }}"
                                 data-bs-toggle="modal" data-bs-target="#editClassModal"
                                 data-class-id="{{ $c->id }}" data-class-name="{{ $c->name }}" data-teacher-id="{{ $c->teacher_id }}">
-                            <i class="bi bi-pencil"></i>
+                            <i class="bi bi-pencil"></i><span class="ibtn-lbl">Edit</span>
                         </button>
                         @if($c->student_count == 0)
                         <form method="POST" action="{{ route('delete_class', ['class_id' => $c->id]) }}" class="d-inline"
                               onsubmit="return appConfirm(this, 'Remove empty class {{ addslashes($c->name) }}? This cannot be undone.', {okText: 'Remove', icon: 'bi-trash'});">
                             @csrf
-                            <button class="ibtn ibtn-danger" title="Remove empty class" aria-label="Remove {{ $c->name }}"><i class="bi bi-trash"></i></button>
+                            <button class="ibtn ibtn-danger" title="Remove empty class" aria-label="Remove {{ $c->name }}"><i class="bi bi-trash"></i><span class="ibtn-lbl">Delete</span></button>
                         </form>
                         @endif
-                        <a href="{{ route('class_tools', ['class_id' => $c->id]) }}" class="ibtn ibtn-danger" title="Class tools" aria-label="Class tools for {{ $c->name }}"><i class="bi bi-eraser"></i></a>
+                        <a href="{{ route('class_tools', ['class_id' => $c->id]) }}" class="ibtn ibtn-danger" title="Class tools" aria-label="Class tools for {{ $c->name }}"><i class="bi bi-eraser"></i><span class="ibtn-lbl">Tools</span></a>
                     </div></td>
                 </tr>
             @endforeach

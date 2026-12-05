@@ -8,7 +8,7 @@
 </x-page_header>
 <div class="card">
     <div class="table-responsive">
-    <table class="table align-middle mb-0 table-stack tbl-clean">
+    <table class="table align-middle mb-0 table-stack tbl-clean mcard">
         <thead><tr><th>Name</th><th>Role</th><th>Class</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
         <tbody>
         @foreach($users as $u)
@@ -44,12 +44,12 @@
                 @if($u->must_change_password)<span class="chip chip--warn">Temp password</span>@endif
             </td>
             <td class="text-end stack-actions"><div class="acts">
-                <a href="{{ route('edit_user', ['user_id' => $u->id]) }}" class="ibtn" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                <a href="{{ route('edit_user', ['user_id' => $u->id]) }}" class="ibtn ibtn-edit" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i><span class="ibtn-lbl">Edit</span></a>
                 @if($u->role !== 'headmaster')
                 <form method="POST" action="{{ route('toggle_user', ['user_id' => $u->id]) }}" class="d-inline">
                     @csrf
                     <button class="ibtn {{ $u->active ? 'ibtn-danger' : 'ibtn-ok' }}" title="{{ $u->active ? 'Deactivate' : 'Activate' }}" aria-label="{{ $u->active ? 'Deactivate' : 'Activate' }}">
-                        <i class="bi {{ $u->active ? 'bi-slash-circle' : 'bi-check-circle' }}"></i>
+                        <i class="bi {{ $u->active ? 'bi-slash-circle' : 'bi-check-circle' }}"></i><span class="ibtn-lbl">{{ $u->active ? 'Deactivate' : 'Activate' }}</span>
                     </button>
                 </form>
                 @if($u->id != $session_user->id)
@@ -57,7 +57,7 @@
                       onsubmit="return appConfirm(this, 'Permanently delete the account \'{{ addslashes($u->username) }}\' ({{ addslashes($u->full_name) }})? This cannot be undone - if you just want to reuse this class for another teacher, Deactivate is usually safer.', {okText: 'Delete permanently', icon: 'bi-trash3-fill'});">
                     @csrf
                     <button class="ibtn ibtn-danger" title="Permanently delete account" aria-label="Permanently delete account">
-                        <i class="bi bi-trash3-fill"></i>
+                        <i class="bi bi-trash3-fill"></i><span class="ibtn-lbl">Delete</span>
                     </button>
                 </form>
                 @endif

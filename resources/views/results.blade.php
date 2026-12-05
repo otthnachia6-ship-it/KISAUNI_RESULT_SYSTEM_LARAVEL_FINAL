@@ -4,7 +4,7 @@
 <x-page_header title="Review & Approval" :subtitle="'Submitted results for Academic Year ' . $current_academic_year" />
 <div class="card">
     <div class="table-responsive">
-    <table class="table align-middle mb-0 table-stack tbl-clean">
+    <table class="table align-middle mb-0 table-stack tbl-clean mcard">
         <thead><tr><th>Class</th><th>Examination</th><th>Status</th><th>Submitted</th><th class="text-end">Action</th></tr></thead>
         <tbody>
         @forelse($rows as $r)
