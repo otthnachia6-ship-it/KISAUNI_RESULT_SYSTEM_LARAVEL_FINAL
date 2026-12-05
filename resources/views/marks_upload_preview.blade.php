@@ -19,16 +19,16 @@
 
 <div class="card">
     <div class="table-responsive">
-        <table class="table mb-0 align-middle tbl-clean">
+        <table class="table mb-0 align-middle tbl-clean marks-check">
             <thead><tr><th>Row</th><th>Reg No</th><th>Full Name</th><th>Marks</th><th>Check</th></tr></thead>
             <tbody>
             @foreach($items as $i)
             <tr class="{{ $i['errors'] ? 'table-danger' : '' }}">
-                <td>{{ $i['row'] }}</td>
-                <td>{{ $i['reg_no'] }}</td>
-                <td>{{ $i['full_name'] }}</td>
-                <td>@if($i['kind'] === 'absent')ABS (0)@elseif($i['kind'] === 'marks'){{ rtrim(rtrim(number_format($i['score'], 2, '.', ''), '0'), '.') }}@else<span class="text-muted">{{ $i['raw'] !== '' ? $i['raw'] : '-' }}</span>@endif</td>
-                <td>
+                <td class="mc-row">{{ $i['row'] }}</td>
+                <td class="mc-reg">{{ $i['reg_no'] }}</td>
+                <td class="mc-name">{{ $i['full_name'] }}</td>
+                <td class="mc-mark">@if($i['kind'] === 'absent')ABS (0)@elseif($i['kind'] === 'marks'){{ rtrim(rtrim(number_format($i['score'], 2, '.', ''), '0'), '.') }}@else<span class="text-muted">{{ $i['raw'] !== '' ? $i['raw'] : '-' }}</span>@endif</td>
+                <td class="mc-check">
                     @if($i['errors']){{ implode('; ', $i['errors']) }}
                     @elseif($i['warning'])<span class="text-warning">{{ $i['warning'] }}</span>
                     @else<span class="text-success">OK</span>@endif

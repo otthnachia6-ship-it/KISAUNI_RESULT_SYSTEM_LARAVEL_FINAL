@@ -1326,6 +1326,42 @@ html[data-theme="dark"] .modal-backdrop { opacity: .6; }
     html[data-theme="dark"] .mcard tbody tr { background: #131d33; border-color: #223049; }
 }
 
+/* ---------- Marks upload "Check before saving" on phones: a card per pupil ----------
+   Scoped to .marks-check; desktop keeps the normal table (with its red error rows). */
+@media screen and (max-width: 575.98px) {
+    .marks-check thead { display: none; }
+    .marks-check, .marks-check tbody, .marks-check tr { display: block; width: 100%; }
+    .marks-check tbody tr {
+        position: relative;
+        border: 1px solid var(--border); border-radius: 12px; background: #fff;
+        box-shadow: 0 1px 2px rgba(15,27,61,.06);
+        padding: 12px 13px; margin-bottom: .6rem;
+    }
+    .marks-check tbody tr:last-child { margin-bottom: 0; }
+    .marks-check tbody tr.table-danger { border-color: rgba(220,38,38,.4); background: #fdeaea; }
+    .marks-check td {
+        display: block; width: 100%; padding: 0 !important; border: 0 !important;
+        background: transparent !important; text-align: left !important;
+    }
+    .marks-check td::before { content: none !important; }
+    .marks-check td.mc-row { display: none; }                 /* row number not needed on phones */
+    .marks-check td.mc-name { font-size: 1rem; font-weight: 700; padding-right: 80px !important; }
+    .marks-check td.mc-reg  { font-size: .8rem; color: #64748b; font-variant-numeric: tabular-nums; margin-top: 2px; padding-right: 80px !important; }
+    .marks-check td.mc-mark {
+        position: absolute; top: 11px; right: 13px; width: auto !important;
+        font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right !important;
+    }
+    .marks-check td.mc-mark::after { content: "Marks"; display: block; font-size: .6rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+    .marks-check td.mc-check {
+        margin-top: 9px; padding-top: 9px !important; border-top: 1px dashed var(--border) !important; font-size: .84rem;
+    }
+    .marks-check tbody tr.table-danger td.mc-check { border-top-color: rgba(220,38,38,.3) !important; color: #dc2626; }
+    .marks-check tbody tr.table-danger td.mc-mark  { color: #dc2626; }
+
+    html[data-theme="dark"] .marks-check tbody tr { background: #131d33; border-color: #223049; }
+    html[data-theme="dark"] .marks-check tbody tr.table-danger { background: #3a1618; border-color: rgba(220,38,38,.4); }
+}
+
 /* ---------- Touch comfort (phones and small tablets): easy-to-tap controls ----------
    Small buttons, inputs and the two top-bar buttons were about 31px high; 40px is much easier
    with a thumb. Only sizes change; nothing is hidden. The logout link stays pinned at the bottom
