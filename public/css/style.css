@@ -311,6 +311,9 @@ body {
 .ibtn-ok:hover, .ibtn-ok:focus-visible { background: #dcfce7; color: #15803d; }
 .ibtn.is-disabled { opacity: .35; cursor: not-allowed; }
 .ibtn.is-disabled:hover { background: transparent; color: #64748b; }
+/* Student card extras: hidden on desktop, shown only in the phone card view (see stu-table below) */
+.ibtn-lbl { display: none; }
+.stu-ava { display: none; }
 .chip {
     display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
     padding: .24rem .65rem; border-radius: 50rem; font-size: .74rem; font-weight: 600;
@@ -1175,6 +1178,90 @@ html[data-theme="dark"] .modal-backdrop { opacity: .6; }
     .table-stack td.stack-actions { justify-content: flex-start; flex-wrap: wrap; gap: .5rem; padding-top: .45rem !important; }
     html[data-theme="dark"] .table-stack tr { border-bottom-color: #223049; }
     html[data-theme="dark"] .table-stack td::before { color: #94a3b8; }
+}
+
+/* ---------- Students list on phones: a full card per student (avatar, chips, big buttons) ----------
+   Scoped to .stu-table only, so every other stacked table keeps its current phone layout.
+   Desktop (>575.98px) is untouched: the avatar and the button labels stay hidden there. */
+@media screen and (max-width: 575.98px) {
+    .stu-table tbody { display: block; }
+    .stu-table tbody tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "head head"
+            "reg  gender"
+            "acts acts";
+        align-items: center;
+        gap: .3rem .6rem;
+        padding: .75rem .8rem !important;
+        margin-bottom: .6rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(15,27,61,.06);
+    }
+    .stu-table tbody tr:last-child { margin-bottom: 0; }
+
+    /* name row with initials avatar */
+    .stu-table td.stack-head {
+        grid-area: head; display: flex; align-items: center; justify-content: flex-start; gap: .6rem;
+        font-size: 1.02rem; font-weight: 700; padding: 0 0 .1rem !important;
+        text-align: left !important;
+    }
+    .stu-table .stu-ava {
+        display: grid; place-items: center; flex: 0 0 auto;
+        width: 42px; height: 42px; border-radius: 50%; font-size: .9rem; font-weight: 700;
+    }
+    .stu-table .stu-ava--b { background: #e8f0ff; color: #2563eb; box-shadow: inset 0 0 0 2px #2563eb; }
+    .stu-table .stu-ava--g { background: #fce7f1; color: #db2777; box-shadow: inset 0 0 0 2px #db2777; }
+    .stu-table .stu-nm { min-width: 0; }
+
+    /* reg no: plain muted text, no column label */
+    .stu-table td[data-label="Reg No"] {
+        grid-area: reg; display: flex; align-items: center; justify-content: flex-start;
+        width: auto; padding: 0 !important; text-align: left !important;
+        font-size: .82rem; color: #64748b; font-variant-numeric: tabular-nums;
+    }
+    /* gender: a coloured pill, no column label */
+    .stu-table td.stu-gender {
+        grid-area: gender; display: inline-flex; align-items: center; justify-self: start;
+        width: auto; padding: 2px 10px !important; border-radius: 999px;
+        font-size: .74rem; font-weight: 600; text-align: left !important;
+    }
+    .stu-table td.stu-gender--b { background: #e8f0ff; color: #2563eb; }
+    .stu-table td.stu-gender--g { background: #fce7f1; color: #db2777; }
+    .stu-table td[data-label="Reg No"]::before,
+    .stu-table td.stu-gender::before { content: none !important; }
+
+    /* actions: one full-width row, split evenly, easy to tap */
+    .stu-table td.stack-actions {
+        grid-area: acts; display: block; width: 100%;
+        margin-top: .3rem; padding: .55rem 0 0 !important;
+        border-top: 1px dashed var(--border) !important;
+    }
+    .stu-table td.stack-actions .acts { display: flex; gap: .5rem; flex-wrap: nowrap; }
+    .stu-table .acts > a.ibtn,
+    .stu-table .acts > form { flex: 1 1 0; display: flex; }
+    .stu-table .acts > form .ibtn { width: 100%; }
+    .stu-table .acts .ibtn {
+        min-height: 44px; width: auto; height: auto; padding: .4rem .5rem;
+        border: 1px solid var(--border); border-radius: 10px; gap: .4rem;
+        font-size: .82rem; font-weight: 600;
+    }
+    .stu-table .acts .ibtn-lbl { display: inline; }
+    /* light colour cues so the three actions are easy to tell apart */
+    .stu-table .acts .ibtn-hist   { color: #2563eb; border-color: rgba(37,99,235,.30);  background: rgba(37,99,235,.06); }
+    .stu-table .acts .ibtn-edit   { color: #15803d; border-color: rgba(21,128,61,.30);  background: rgba(21,128,61,.06); }
+    .stu-table .acts .ibtn-ok     { color: #15803d; border-color: rgba(21,128,61,.30);  background: rgba(21,128,61,.06); }
+    .stu-table .acts .ibtn-danger { color: #dc2626; border-color: rgba(220,38,38,.30);  background: rgba(220,38,38,.06); }
+
+    /* dark theme parity (the app runs light, but keep tokens consistent) */
+    html[data-theme="dark"] .stu-table tbody tr { background: #131d33; border-color: #223049; }
+    html[data-theme="dark"] .stu-table .stu-ava--b,
+    html[data-theme="dark"] .stu-table td.stu-gender--b { background: #17264a; }
+    html[data-theme="dark"] .stu-table .stu-ava--g,
+    html[data-theme="dark"] .stu-table td.stu-gender--g { background: #3a1730; }
 }
 
 /* ---------- Touch comfort (phones and small tablets): easy-to-tap controls ----------

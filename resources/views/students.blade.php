@@ -69,34 +69,35 @@
         </span>
     </div>
     <div class="table-responsive">
-        <table class="table mb-0 align-middle table-stack tbl-clean">
+        <table class="table mb-0 align-middle table-stack tbl-clean stu-table">
             <thead><tr><th>Student</th><th>Reg No</th><th>Gender</th><th class="text-end no-print">Actions</th></tr></thead>
             <tbody>
             @foreach($list as $s)
             <tr>
-                <td class="stack-head fw-semibold">{{ $s->full_name }}</td>
+                @php $np = preg_split('/\s+/', trim($s->full_name)); $ini = strtoupper(mb_substr($np[0] ?? '', 0, 1) . (isset($np[1]) && $np[1] !== '' ? mb_substr($np[1], 0, 1) : '')); @endphp
+                <td class="stack-head fw-semibold"><span class="stu-ava stu-ava--{{ $s->gender === 'Female' ? 'g' : 'b' }}" aria-hidden="true">{{ $ini ?: '?' }}</span><span class="stu-nm">{{ $s->full_name }}</span></td>
                 <td data-label="Reg No" class="cell-muted">{{ $s->reg_no }}</td>
-                <td data-label="Gender">{{ $s->gender }}@if(!$s->gender_confirmed)<i class="bi bi-exclamation-triangle text-warning ms-1" title="Gender not confirmed"></i>@endif</td>
+                <td data-label="Gender" class="stu-gender stu-gender--{{ $s->gender === 'Female' ? 'g' : 'b' }}">{{ $s->gender }}@if(!$s->gender_confirmed)<i class="bi bi-exclamation-triangle text-warning ms-1" title="Gender not confirmed"></i>@endif</td>
                 <td class="text-end no-print stack-actions"><div class="acts">
                     @if($show_removed)
-                        <a href="{{ route('student_history', ['student_id' => $s->id]) }}" class="ibtn" title="History" aria-label="History"><i class="bi bi-clock-history"></i></a>
+                        <a href="{{ route('student_history', ['student_id' => $s->id]) }}" class="ibtn ibtn-hist" title="History" aria-label="History"><i class="bi bi-clock-history"></i><span class="ibtn-lbl">History</span></a>
                         <form method="POST" action="{{ route('restore_student', ['student_id' => $s->id]) }}" class="d-inline"
                               onsubmit="return appConfirm(this, 'Restore {{ addslashes($s->full_name) }} back to the active student list?', {okClass: 'btn-primary', okText: 'Restore', icon: 'bi-arrow-counterclockwise'});">
                             @csrf
-                            <button class="ibtn ibtn-ok" title="Restore" aria-label="Restore"><i class="bi bi-arrow-counterclockwise"></i></button>
+                            <button class="ibtn ibtn-ok" title="Restore" aria-label="Restore"><i class="bi bi-arrow-counterclockwise"></i><span class="ibtn-lbl">Restore</span></button>
                         </form>
                         <form method="POST" action="{{ route('purge_student', ['student_id' => $s->id]) }}" class="d-inline"
                               onsubmit="return appConfirm(this, 'PERMANENTLY delete {{ addslashes($s->full_name) }} and every mark ever recorded for them? This CANNOT be undone.', {okText: 'Delete permanently', icon: 'bi-trash3-fill'});">
                             @csrf
-                            <button class="ibtn ibtn-danger" title="Permanently delete" aria-label="Permanently delete"><i class="bi bi-trash3-fill"></i></button>
+                            <button class="ibtn ibtn-danger" title="Permanently delete" aria-label="Permanently delete"><i class="bi bi-trash3-fill"></i><span class="ibtn-lbl">Delete</span></button>
                         </form>
                     @else
-                        <a href="{{ route('student_history', ['student_id' => $s->id]) }}" class="ibtn" title="History" aria-label="History"><i class="bi bi-clock-history"></i></a>
-                        <a href="{{ route('edit_student', ['student_id' => $s->id]) }}" class="ibtn" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ route('student_history', ['student_id' => $s->id]) }}" class="ibtn ibtn-hist" title="History" aria-label="History"><i class="bi bi-clock-history"></i><span class="ibtn-lbl">History</span></a>
+                        <a href="{{ route('edit_student', ['student_id' => $s->id]) }}" class="ibtn ibtn-edit" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i><span class="ibtn-lbl">Edit</span></a>
                         <form method="POST" action="{{ route('delete_student', ['student_id' => $s->id]) }}" class="d-inline"
                               onsubmit="return appConfirm(this, 'Are you sure you want to remove {{ addslashes($s->full_name) }}?', {okText: 'Remove', icon: 'bi-trash'});">
                             @csrf
-                            <button class="ibtn ibtn-danger" title="Remove" aria-label="Remove"><i class="bi bi-trash"></i></button>
+                            <button class="ibtn ibtn-danger" title="Remove" aria-label="Remove"><i class="bi bi-trash"></i><span class="ibtn-lbl">Remove</span></button>
                         </form>
                     @endif
                 </div></td>
