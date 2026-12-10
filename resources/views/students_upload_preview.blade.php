@@ -1,7 +1,7 @@
 @extends('base')
 @section('page_title', 'Check Students')
 @section('content')
-<x-page_header icon="bi-file-earmark-excel" title="Check before saving" subtitle="{{ $file_name }} &mdash; class {{ $cls->name }}">
+<x-page_header icon="bi-file-earmark-excel" title="Check before saving" subtitle="{{ $file_name }} — class {{ $cls->name }}">
     <x-slot:actions>
         <a href="{{ route('students_upload') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Upload another file</a>
     </x-slot:actions>

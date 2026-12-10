@@ -182,6 +182,28 @@ body {
 .stat-tile-value { font-size: 1.85rem; font-weight: 700; line-height: 1.1; color: #0f172a; margin: .5rem 0 .25rem; font-variant-numeric: tabular-nums; }
 .stat-tile-sub { font-size: .78rem; color: #64748b; }
 .stat-tile--attention .stat-tile-sub { color: #b45309; font-weight: 600; }
+/* Dashboard polish: a soft welcome banner + a light colour line on top of each stat tile.
+   The accent is a thin inset line (not a heavy border), so it stays soft and does not fight the hover. */
+.stat-tile { border-radius: 12px; }
+.stat-tile--blue   { box-shadow: inset 0 3px 0 #9dbcfa, 0 1px 2px rgba(15,27,61,.05); }
+.stat-tile--purple { box-shadow: inset 0 3px 0 #c3b2ec, 0 1px 2px rgba(15,27,61,.05); }
+.stat-tile--navy   { box-shadow: inset 0 3px 0 #a7b2d6, 0 1px 2px rgba(15,27,61,.05); }
+.stat-tile--teal   { box-shadow: inset 0 3px 0 #9ed4cd, 0 1px 2px rgba(15,27,61,.05); }
+.stat-tile--amber  { box-shadow: inset 0 3px 0 #efc08a, 0 1px 2px rgba(15,27,61,.05); }
+.stat-tile--green  { box-shadow: inset 0 3px 0 #9fd9b2, 0 1px 2px rgba(15,27,61,.05); }
+
+.dash-hero {
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    color: #fff; border-radius: 16px; padding: 1.1rem 1.3rem 1.25rem;
+    position: relative; overflow: hidden; box-shadow: 0 10px 24px rgba(15,27,61,.16);
+    align-items: center;
+}
+.dash-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: rgba(201,150,47,.16); pointer-events: none; }
+.dash-hero .page-head-main { position: relative; z-index: 1; min-width: 0; }
+.dash-hero .page-eyebrow { color: rgba(255,255,255,.82); }
+.dash-hero .page-eyebrow-dot { background: var(--gold); }
+.dash-hero .page-title { color: #fff; }
+.dash-hero .page-sub { color: rgba(255,255,255,.88); }
 
 /* ---------- Recent Activities list ---------- */
 .activity-list { display: flex; flex-direction: column; gap: .1rem; max-height: 360px; overflow-y: auto; }

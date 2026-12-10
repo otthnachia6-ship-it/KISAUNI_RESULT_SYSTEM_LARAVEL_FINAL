@@ -8,11 +8,11 @@
     $shownClasses = $cbRows->filter(fn($r) => (int) (is_array($r) ? ($r['c'] ?? 0) : $r->c) > 0)->values();
     $classesWithStudents = $shownClasses->count();
 @endphp
-<div class="page-head">
-    <div>
+<div class="page-head dash-hero">
+    <div class="page-head-main">
         <div class="page-eyebrow"><span class="page-eyebrow-dot"></span><span data-today>{{ now()->format('l, j F Y') }}</span></div>
-        <h1 class="page-title">Dashboard</h1>
-        <p class="page-sub">Welcome back, {{ $session_user->full_name }}. {{ $school_name }} &middot; Academic Year {{ $academic_year }}</p>
+        <h1 class="page-title">Welcome back, {{ $session_user->full_name }}</h1>
+        <p class="page-sub">{{ $school_name }} &middot; Academic Year {{ $academic_year }}</p>
     </div>
 </div>
 
@@ -80,7 +80,7 @@
 <!-- ---------- Top stats: the 6 headline numbers, all live counts ---------- -->
 <div class="row g-3 mb-4 dashboard-stats">
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="stat-tile">
+        <div class="stat-tile stat-tile--blue">
             <div class="stat-tile-top">
                 <span class="stat-tile-label">Students</span>
                 <span class="stat-tile-ico stat-tile-ico--blue"><i class="bi bi-people"></i></span>
@@ -90,7 +90,7 @@
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="stat-tile">
+        <div class="stat-tile stat-tile--purple">
             <div class="stat-tile-top">
                 <span class="stat-tile-label">Teachers</span>
                 <span class="stat-tile-ico stat-tile-ico--purple"><i class="bi bi-mortarboard"></i></span>
@@ -100,7 +100,7 @@
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="stat-tile">
+        <div class="stat-tile stat-tile--navy">
             <div class="stat-tile-top">
                 <span class="stat-tile-label">Classes</span>
                 <span class="stat-tile-ico stat-tile-ico--navy"><i class="bi bi-door-open"></i></span>
@@ -110,7 +110,7 @@
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="stat-tile">
+        <div class="stat-tile stat-tile--teal">
             <div class="stat-tile-top">
                 <span class="stat-tile-label">Examinations</span>
                 <span class="stat-tile-ico stat-tile-ico--teal"><i class="bi bi-pencil-square"></i></span>
@@ -120,7 +120,7 @@
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="stat-tile @if($isHm && ($stats['pending'] ?? 0) > 0) stat-tile--attention @endif">
+        <div class="stat-tile stat-tile--amber @if($isHm && ($stats['pending'] ?? 0) > 0) stat-tile--attention @endif">
             <div class="stat-tile-top">
                 <span class="stat-tile-label">Pending review</span>
                 <span class="stat-tile-ico stat-tile-ico--amber"><i class="bi bi-hourglass-split"></i></span>
@@ -130,7 +130,7 @@
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-2">
-        <div class="stat-tile">
+        <div class="stat-tile stat-tile--green">
             <div class="stat-tile-top">
                 <span class="stat-tile-label">Approved</span>
                 <span class="stat-tile-ico stat-tile-ico--green"><i class="bi bi-check2-circle"></i></span>
