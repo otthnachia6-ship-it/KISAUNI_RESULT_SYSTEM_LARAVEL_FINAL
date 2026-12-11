@@ -62,7 +62,8 @@
         @media (min-width: 640px) { .lang { padding: 4px 22px; } .lang:first-child { padding-left: 0; } .lang:last-child { padding-right: 0; } }
         .lang-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); margin-bottom: 6px; }
         h1, h2 { margin: 0 0 10px; font-size: 21px; line-height: 1.3; color: var(--navy); }
-        .lang p { margin: 0 0 10px; font-size: 15px; line-height: 1.65; color: var(--text); }
+        .content { max-width: 480px; margin: 0 auto; text-align: center; }
+        .content p { margin: 0 0 10px; font-size: 15px; line-height: 1.65; color: var(--text); }
         .safe {
             display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 6px; padding: 14px 16px; border-radius: 12px;
             background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; font-size: 14px; line-height: 1.55;
@@ -81,21 +82,14 @@
             <div class="logo-fallback" aria-hidden="true">{{ $mInitials }}</div>
             @endif
             <p class="school">{{ $mSchool }}</p>
-            <p class="system">Result System &middot; Mfumo wa Matokeo</p>
+            <p class="system">Result System</p>
         </header>
 
         <section class="body">
             <div class="status"><span class="dot"></span>@yield('status')</div>
 
-            <div class="cols">
-                <div class="lang" lang="en">
-                    <span class="lang-tag">ENGLISH</span>
-                    @yield('english')
-                </div>
-                <div class="lang sw" lang="sw">
-                    <span class="lang-tag">KISWAHILI</span>
-                    @yield('swahili')
-                </div>
+            <div class="content" lang="en">
+                @yield('english')
             </div>
 
             <div class="safe">
@@ -104,7 +98,7 @@
             </div>
 
             @if(config('kisauni.support_contact'))
-            <p class="contact">Contact / Mawasiliano: <strong>{{ config('kisauni.support_contact') }}</strong></p>
+            <p class="contact">Contact: <strong>{{ config('kisauni.support_contact') }}</strong></p>
             @endif
         </section>
 
