@@ -17,6 +17,12 @@
 # =============================================================================
 set -euo pipefail
 
+# The whole script sits inside { ... } and ends with "exit": bash reads all of it
+# BEFORE running anything. A deploy copies a new update.sh over this very file,
+# and without the braces bash would go on reading the new file at an old position
+# and stop half-way. Keep the braces and the final exit when editing this script.
+{
+
 APP_DIR="/srv/site"
 REPO="otthnachia6-ship-it/KISAUNI_RESULT_SYSTEM_LARAVEL_FINAL"
 BRANCH="main"
@@ -73,3 +79,6 @@ fi
 
 echo "${remote_sha}" > "${SHA_FILE}"
 echo "$(date '+%F %T') deployed ${remote_sha} OK"
+
+exit 0
+}
