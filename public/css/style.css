@@ -431,7 +431,8 @@ body {
 .marks-table .score-input { width: 100%; min-width: 0; }
 /* Safe marks entry (script.js initMarksSafety): the name column stays visible when the table
    scrolls sideways, the row being typed in is blue, changed boxes yellow, invalid ones red. */
-.marks-table .marks-name { position: sticky; left: 0; z-index: 2; box-shadow: 6px 0 8px -6px rgba(15,23,42,.18); }
+/* left: -1px covers the 1px collapsed-border gap, so scrolled text never peeks through at the edge */
+.marks-table .marks-name { position: sticky; left: -1px; z-index: 2; box-shadow: 6px 0 8px -6px rgba(15,23,42,.18); }
 .marks-table thead th.marks-name { z-index: 3; }
 .marks-table td.marks-name { background-color: #fff; }
 .marks-table tr.is-active-row > td { background-color: #eff6ff; }
@@ -451,6 +452,12 @@ body {
 .marks-savebar[data-state="invalid"] .marks-savebar-status { color: #b91c1c; }
 .marks-savebar[data-state="invalid"] .marks-savebar-dot { background: #dc2626; }
 .marks-savebar[data-state="clean"] #marksSaveBtn { opacity: .65; }
+/* Phones: the sticky name column is narrower (long names wrap to two lines),
+   so the mark boxes still get most of the width. */
+@media (max-width: 575.98px) {
+    .marks-table col:first-child { width: 118px !important; }
+    .marks-table td.marks-name { font-size: .85rem; line-height: 1.25; padding-left: .4rem; padding-right: .4rem; }
+}
 
 .btn { transition: background-color .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease; }
 .btn:active { transform: translateY(1px); }
