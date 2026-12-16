@@ -70,3 +70,19 @@ Release hii (Developer Control Center) HAINA migration mpya. Baada ya kupeleka, 
 * `.env`, `APP_KEY`, password ya DB: kwenye server tu, `.gitignore` inazuia. Kama zilishawahi kupushwa, zibadilishe.
 * Data za wanafunzi/alama/audit log ziko MySQL tu; backups ziko kwenye folda binafsi nje ya public (`BACKUP_PATH`, chaguomsingi `../kisauni_backups`) na uploads vimeigwa kwenye .gitignore.
 * Repo iwe **Private**. Production: `APP_DEBUG=false`, `APP_ENV=production`, `SESSION_SECURE_COOKIE=true`.
+
+## G. AUTO-DEPLOY YA VELRIX NA MAJARIBIO (GitHub Actions)
+Server ya sasa (Velrix) inaendesha `deploy/velrix/update.sh` kila dakika 5. Mtiririko:
+1. Unapush kwenye `main`.
+2. GitHub inaendesha majaribio yote (`.github/workflows/tests.yml`, workflow "Tests"), kama dakika 2-4.
+   Matokeo yanaonekana kwenye GitHub -> tab ya **Actions** (✅ au ❌).
+3. Server inadeploy commit hiyo **tu kama majaribio yamepita ✅**:
+   * yanaendelea -> inasubiri mzunguko unaofuata;
+   * yameshindwa ❌ -> HAIDEPLOY; mfumo online unabaki kwenye toleo zuri la mwisho.
+     Rekebisha kosa, push tena, na commit mpya itadeploy ikipita.
+4. Kila hali inaandikwa mara moja kwenye `storage/logs/auto-deploy.log`.
+
+**Dharura tu** (mfano GitHub Actions haifanyi kazi): tengeneza faili tupu `/srv/site/.deploy_skip_tests`
+ili kudeploy bila kusubiri majaribio, kisha ilifute tena baadaye.
+
+Kabla ya kupush, unaweza kuendesha majaribio hapa kwako: `C:\xampp\php\php.exe artisan test`.

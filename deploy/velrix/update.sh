@@ -2,8 +2,8 @@
 # =============================================================================
 # Kisauni Result System - auto-deploy for the Velrix panel.
 #
-# Checks GitHub for a new commit on main and, only if there is one, downloads it,
-# installs dependencies and rebuilds caches. Meant to run from the panel's
+# Checks GitHub for a new commit on main and, only if there is one AND its tests
+# have passed on GitHub, downloads it, installs dependencies and rebuilds caches. Meant to run from the panel's
 # Scheduled tasks (cron) every few minutes, so a `git push` reaches the live
 # site by itself - the same behaviour the old server had.
 #
@@ -55,6 +55,50 @@ fi
 local_sha=$(cat "${SHA_FILE}" 2>/dev/null || echo none)
 if [ "${remote_sha}" = "${local_sha}" ]; then
     exit 0   # already up to date, nothing to do
+fi
+
+# Deploy only a commit whose GitHub "Tests" workflow (.github/workflows/tests.yml) has
+# passed. While the tests run we wait for the next 5-minute check; if they fail, the live
+# site stays on the last good version. Each state is logged once per commit, not every run.
+# Emergency only (e.g. GitHub Actions is down): create ${APP_DIR}/.deploy_skip_tests to
+# deploy without waiting for the tests, and delete it again afterwards.
+CI_NOTE="${APP_DIR}/.ci_note"
+note_once() {
+    if [ "$(cat "${CI_NOTE}" 2>/dev/null)" != "${remote_sha} $1" ]; then
+        echo "$(date '+%F %T') $2"
+        echo "${remote_sha} $1" > "${CI_NOTE}"
+    fi
+}
+if [ -e "${APP_DIR}/.deploy_skip_tests" ]; then
+    echo "$(date '+%F %T') WARNING: .deploy_skip_tests is present - deploying ${remote_sha} without checking the tests"
+else
+    ci_state=$(curl -fsSL -H 'User-Agent: kisauni-deploy' -H 'Accept: application/vnd.github+json' \
+        "https://api.github.com/repos/${REPO}/actions/runs?head_sha=${remote_sha}&per_page=20" \
+        | php -r '
+            $d = json_decode(stream_get_contents(STDIN), true);
+            if (!is_array($d) || !isset($d["workflow_runs"])) { echo "error"; exit; }
+            $runs = array_values(array_filter($d["workflow_runs"], fn ($r) => ($r["name"] ?? "") === "Tests"));
+            if (!$runs) { echo "none"; exit; }
+            usort($runs, fn ($a, $b) => strcmp($b["created_at"] ?? "", $a["created_at"] ?? ""));
+            if (($runs[0]["status"] ?? "") !== "completed") { echo "running"; exit; }
+            echo (($runs[0]["conclusion"] ?? "") === "success") ? "passed" : "failed";
+        ' 2>/dev/null || echo "error")
+    case "${ci_state}" in
+        passed)
+            ;;
+        running)
+            note_once running "commit ${remote_sha}: tests are still running on GitHub - waiting"
+            exit 0 ;;
+        none)
+            note_once none "commit ${remote_sha}: no test run on GitHub yet - waiting (if this lasts, check the Actions tab)"
+            exit 0 ;;
+        failed)
+            note_once failed "commit ${remote_sha}: TESTS FAILED on GitHub - NOT deploying; the live site stays on ${local_sha}"
+            exit 0 ;;
+        *)
+            note_once error "commit ${remote_sha}: could not read the test result from GitHub - will try again"
+            exit 0 ;;
+    esac
 fi
 
 echo "$(date '+%F %T') new commit ${remote_sha} (was ${local_sha}) - deploying"
