@@ -253,7 +253,7 @@ No `.env` values, database credentials, `APP_KEY` or session ids are shown; know
 **Maintenance → Maintenance Mode** closes the system to school users while you update or repair it:
 
 - *Switch ON* (with confirmation): Headmaster, Administrator and Class Teachers see the existing maintenance page
-  (`maintenance.updating` "System update" or `maintenance.suspended` "Service suspended", English + Kiswahili).
+  (`maintenance.updating` "System Under Maintenance" or `maintenance.suspended` "System Temporarily Unavailable", English only).
 - Only the **signed-in Developer account** keeps full access. The Developer's browser gets Laravel's signed bypass
   cookie (12 hours, also given automatically when the Developer signs in during maintenance), but every request is
   checked again after the session starts (`EnforceMaintenanceForSchoolUsers`): if the Developer signs out and a
@@ -263,8 +263,9 @@ No `.env` values, database credentials, `APP_KEY` or session ids are shown; know
   require the Developer account.
 - Switching on/off is written to the audit log. School data is not changed.
 - From the server, `php artisan up` always opens the system again.
-- Messages (English + Kiswahili): *Scheduled System Maintenance* for updates, and *Service Temporarily Suspended*
-  for a pending hosting/domain renewal. Set `SUPPORT_CONTACT` in `.env` (phone or e-mail) to show a contact line
+- Messages (English only, neutral wording, no time estimate): *System Under Maintenance* for updates and repairs,
+  and *System Temporarily Unavailable* when the service is paused (for example hosting or domain). The pages never
+  mention hosting, domains or payments to school users. Set `SUPPORT_CONTACT` in `.env` (phone or e-mail) to show a contact line
   on both pages. The page is prepared when maintenance is switched ON, so after changing `SUPPORT_CONTACT`
   (and running `php artisan config:cache` if used) switch maintenance OFF and ON again.
 
@@ -323,8 +324,8 @@ php artisan test            # or: vendor/bin/phpunit --testsuite=Feature
 
 Tests use an in-memory SQLite database (see `phpunit.xml`); an `APP_KEY` must be available (from `.env` or the
 environment). Developer features are covered by `tests/Feature/DeveloperAccessTest.php` and
-`tests/Feature/DeveloperBackupTest.php`. Note: on Windows, one check in `DatabaseBackupTest` (file mode 0600)
-fails because Windows does not support Unix file permissions; it passes on Linux hosting.
+`tests/Feature/DeveloperBackupTest.php`. Note: the file-mode check (0600/0700) in `DatabaseBackupTest` runs only
+on Linux, because Windows does not support Unix file permissions; the rest of that test runs everywhere.
 
 ---
 

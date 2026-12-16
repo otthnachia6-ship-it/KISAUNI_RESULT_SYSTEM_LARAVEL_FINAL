@@ -67,8 +67,8 @@ class MaintenanceController extends Controller
 
     /** page key => [view rendered for school users, label] */
     public const MAINTENANCE_PAGES = [
-        'updating' => ['maintenance.updating', 'Scheduled maintenance - system update (Matengenezo)'],
-        'suspended' => ['maintenance.suspended', 'Service suspended - hosting & domain renewal pending (Malipo ya hosting/domain)'],
+        'updating' => ['maintenance.updating', 'Scheduled maintenance - "System Under Maintenance" (for updates and repairs)'],
+        'suspended' => ['maintenance.suspended', 'Temporarily unavailable - "System Temporarily Unavailable" (service paused, e.g. hosting or domain)'],
     ];
 
     public function mode()

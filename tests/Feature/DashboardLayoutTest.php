@@ -83,7 +83,10 @@ class DashboardLayoutTest extends TestCase
     {
         $page = $this->actingAs($this->hm)->get(route('dashboard'))->assertOk();
 
-        $page->assertDontSee('dash-hero', false);
+        // The welcome banner (dash-hero) was brought back on purpose in Dec 2026 as a
+        // light-blue header with the date and "Welcome back"; the old stat cards and emoji stay gone.
+        $page->assertSee('class="page-head dash-hero"', false);
+        $page->assertSee('Welcome back, ');
         $page->assertDontSee('stat-card', false);
         $page->assertDontSee('👋');
         $page->assertDontSee('🎉');

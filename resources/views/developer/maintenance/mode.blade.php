@@ -50,7 +50,7 @@
 <div class="card p-4" style="max-width:760px;">
     <h6>How it works</h6>
     <ul class="small text-muted mb-0">
-        <li>School users see the maintenance page (English and Kiswahili). It reloads itself every minute.</li>
+        <li>School users see the chosen maintenance page (English). The "Scheduled maintenance" page reloads itself every minute.</li>
         <li>You keep full access in this browser. The Developer Control Center (<code>/developer</code>) stays open, so you can always sign in at <code>/developer/login</code> and switch maintenance off, even from another browser.</li>
         <li>School data is not changed. Switching on and off is recorded in the audit log.</li>
         <li>From the server you can also use <code>php artisan up</code> to open the system.</li>

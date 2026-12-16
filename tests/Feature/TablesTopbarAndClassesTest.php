@@ -113,7 +113,7 @@ class TablesTopbarAndClassesTest extends TestCase
         // no photo / initials avatar any more: name, Reg No and gender columns instead
         $page->assertDontSee('person-av', false);
         $page->assertSee('Hamad Khamis')->assertSee('T001')->assertSee('Gender');
-        $page->assertSee('class="ibtn" title="Edit" aria-label="Edit"', false);
+        $page->assertSee('class="ibtn ibtn-edit" title="Edit" aria-label="Edit"', false);
         $page->assertSee('class="ibtn ibtn-danger" title="Remove" aria-label="Remove"', false);
         $page->assertDontSee('badge-gender-', false);
         // the boys / girls chips keep their blue and pink

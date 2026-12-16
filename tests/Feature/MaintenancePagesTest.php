@@ -43,36 +43,46 @@ class MaintenancePagesTest extends TestCase
         $this->assertStringContainsString('src="data:image/png;base64,', view('maintenance.updating')->render());
     }
 
-    public function test_updating_page_renders_in_english_and_swahili(): void
+    public function test_updating_page_renders_in_english(): void
     {
         $html = view('maintenance.updating')->render();
 
-        $this->assertStringContainsString('under maintenance', $html);
-        $this->assertStringContainsString('matengenezo', $html);
+        $this->assertStringContainsString('System Under Maintenance', $html);
+        $this->assertStringContainsString('Your data is safe.', $html);
         $this->assertStringContainsString('KISAUNI PRIMARY SCHOOL', $html);
     }
 
-    public function test_suspended_page_renders_in_english_and_swahili(): void
+    public function test_suspended_page_renders_in_english(): void
     {
         $html = view('maintenance.suspended')->render();
 
-        $this->assertStringContainsString('temporarily suspended', $html);
-        $this->assertStringContainsString('imesimamishwa', $html);
-        $this->assertStringContainsString('school data is safe', $html);
+        $this->assertStringContainsString('System Temporarily Unavailable', $html);
+        $this->assertStringContainsString('All school data is safe', $html);
+    }
+
+    public function test_pages_are_english_only_and_neutral(): void
+    {
+        // Approved wording (Dec 2026): English only, no time hint, nothing about
+        // hosting, domains, renewals or payments on the pages school users see.
+        foreach (['maintenance.updating', 'maintenance.suspended'] as $name) {
+            $html = strtolower(view($name)->render());
+            foreach (['matengenezo', 'imesimamishwa', 'mawasiliano', 'hosting', 'domain', 'renewal', 'malipo'] as $word) {
+                $this->assertStringNotContainsString($word, $html, "{$name} must not mention '{$word}'");
+            }
+        }
     }
 
     public function test_support_contact_is_shown_only_when_configured(): void
     {
         foreach (['maintenance.updating', 'maintenance.suspended'] as $name) {
             config(['kisauni.support_contact' => null]);
-            $this->assertStringNotContainsString('Mawasiliano', view($name)->render());
+            $this->assertStringNotContainsString('Contact:', view($name)->render());
 
             config(['kisauni.support_contact' => '+255 700 000 000']);
             $html = view($name)->render();
-            $this->assertStringContainsString('Mawasiliano', $html);
+            $this->assertStringContainsString('Contact:', $html);
             $this->assertStringContainsString('+255 700 000 000', $html);
         }
-        $this->assertStringContainsString('hosting', view('maintenance.suspended')->render());
     }
 
     public function test_pages_contain_no_form_or_template_leftovers(): void

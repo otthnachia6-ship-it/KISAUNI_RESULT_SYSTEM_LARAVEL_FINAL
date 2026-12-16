@@ -53,7 +53,7 @@ class DeveloperMaintenanceModeTest extends TestCase
         $this->assertNotNull($cookie, 'the Developer browser must receive the bypass cookie');
 
         // school users are stopped and see the maintenance page
-        $this->actingAs($this->hm)->get('/dashboard')->assertStatus(503)->assertSee('under maintenance');
+        $this->actingAs($this->hm)->get('/dashboard')->assertStatus(503)->assertSee('System Under Maintenance');
         $this->get('/login')->assertStatus(503);
 
         // the Developer with the bypass cookie uses the whole system
@@ -110,10 +110,10 @@ class DeveloperMaintenanceModeTest extends TestCase
         // even if the old cookie is still sent, school users are stopped
         auth()->logout();
         $browser = $this->withUnencryptedCookie('laravel_maintenance', $cookie);
-        $browser->get('/login')->assertStatus(503)->assertSee('temporarily suspended');
+        $browser->get('/login')->assertStatus(503)->assertSee('System Temporarily Unavailable');
         $browser->post('/login', ['username' => 'headmaster', 'password' => 'Head-pass-123'])->assertStatus(503);
         $this->assertGuest();
-        $browser->actingAs($this->hm)->get('/dashboard')->assertStatus(503)->assertSee('temporarily suspended');
+        $browser->actingAs($this->hm)->get('/dashboard')->assertStatus(503)->assertSee('System Temporarily Unavailable');
         $browser->actingAs($this->hm)->get('/students')->assertStatus(503);
 
         // the Developer on that browser still works everywhere

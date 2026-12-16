@@ -86,8 +86,12 @@ class DatabaseBackupTest extends TestCase
         $this->artisan('db:backup')->assertExitCode(0);
         $file = $this->dir . '/' . $this->backupFiles()[0];
 
-        $this->assertSame('0600', substr(sprintf('%o', fileperms($file)), -4));
-        $this->assertSame('0700', substr(sprintf('%o', fileperms($this->dir)), -4));
+        // Unix file modes only exist on Linux (the live server); Windows always reports 0666/0777,
+        // so on a Windows development machine this one check is skipped and the rest still runs.
+        if (PHP_OS_FAMILY !== 'Windows') {
+            $this->assertSame('0600', substr(sprintf('%o', fileperms($file)), -4));
+            $this->assertSame('0700', substr(sprintf('%o', fileperms($this->dir)), -4));
+        }
 
         $sql = gzdecode(file_get_contents($file));
         $this->assertStringNotContainsString(config('app.key') ?: 'no-key-set', $sql);

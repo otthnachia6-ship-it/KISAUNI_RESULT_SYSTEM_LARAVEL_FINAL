@@ -3,7 +3,7 @@
 # Kisauni Result System - auto-deploy for the Velrix panel.
 #
 # Checks GitHub for a new commit on main and, only if there is one, downloads it,
-# installs dependencies and clears caches. Meant to run from the panel's
+# installs dependencies and rebuilds caches. Meant to run from the panel's
 # Scheduled tasks (cron) every few minutes, so a `git push` reaches the live
 # site by itself - the same behaviour the old server had.
 #
@@ -61,6 +61,15 @@ rm -rf .src
 
 COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan optimize:clear
+
+# Rebuild the config / route / view caches so pages load faster. If that fails for any
+# reason, drop the caches again: the site then runs uncached (slower, but always working).
+if php artisan optimize; then
+    echo "$(date '+%F %T') caches rebuilt"
+else
+    echo "$(date '+%F %T') WARNING: php artisan optimize failed - running without caches"
+    php artisan optimize:clear || true
+fi
 
 echo "${remote_sha}" > "${SHA_FILE}"
 echo "$(date '+%F %T') deployed ${remote_sha} OK"

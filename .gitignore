@@ -45,3 +45,6 @@ _deployment_archive/
 .deployed_sha
 .deploy.lock/
 /.src/
+
+# Composer is installed on the machine/server, never committed
+/composer.phar
