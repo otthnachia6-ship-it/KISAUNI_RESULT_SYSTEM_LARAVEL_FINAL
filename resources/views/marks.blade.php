@@ -20,7 +20,7 @@
 <div class="alert alert-info"><i class="bi bi-lock me-1"></i>Marks for this class are locked (read-only) because they have already been submitted or approved.</div>
 @endif
 
-<form method="POST" action="{{ route('marks', ['exam_id' => $exam->id, 'class_id' => $cls->id]) }}">
+<form method="POST" action="{{ route('marks', ['exam_id' => $exam->id, 'class_id' => $cls->id]) }}" id="marksForm" @if(!$locked) data-marks-editable @endif>
 @csrf
 <div class="card">
     <div class="table-responsive">
@@ -35,7 +35,7 @@
             </colgroup>
             <thead>
             <tr>
-                <th>Student Name</th>
+                <th class="marks-name">Student Name</th>
                 @foreach($subjects as $sub)<th class="text-center">{{ $sub->name }}</th>@endforeach
                 <th class="text-center">Total</th>
                 <th class="text-center">Average</th>
@@ -46,12 +46,14 @@
             <tbody>
             @forelse($results as $r)
             <tr>
-                <td>{{ $r['student']['full_name'] }} <div class="text-muted small">{{ $r['student']['reg_no'] }}</div></td>
+                <td class="marks-name">{{ $r['student']['full_name'] }} <div class="text-muted small">{{ $r['student']['reg_no'] }}</div></td>
                 @foreach($subjects as $sub)
                 <td>
                     <input type="number" min="0" max="100" step="0.5"
                            class="form-control form-control-sm text-center score-input"
                            data-student="{{ $r['student']['id'] }}"
+                           data-row="{{ $loop->parent->index }}" data-col="{{ $loop->index }}"
+                           aria-label="{{ $r['student']['full_name'] }}, {{ $sub->name }}"
                            name="score_{{ $r['student']['id'] }}_{{ $sub->id }}"
                            value="{{ $r['scores'][$sub->id] ?? '' }}"
                            @if($locked) disabled @endif>
@@ -73,8 +75,13 @@
 </div>
 
 @if(!$locked)
-<div class="mt-3 d-flex gap-2 no-print">
-    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i>Save Marks</button>
+{{-- Stays at the bottom of the screen while the teacher scrolls; script.js keeps the status up to date. --}}
+<div class="marks-savebar no-print" id="marksSaveBar" data-state="clean">
+    <div class="marks-savebar-status" role="status" aria-live="polite">
+        <span class="marks-savebar-dot" aria-hidden="true"></span>
+        <span id="marksSaveText">{{ session('success') === 'Marks saved successfully.' ? 'All changes saved · ' . now()->format('H:i') : 'No unsaved changes' }}</span>
+    </div>
+    <button type="submit" class="btn btn-success" id="marksSaveBtn"><i class="bi bi-save me-1"></i>Save Marks</button>
 </div>
 @endif
 </form>
@@ -99,7 +106,7 @@
 <form method="POST" action="{{ route('submit_marks', ['exam_id' => $exam->id, 'class_id' => $cls->id]) }}" class="mt-2 no-print"
       onsubmit="return appConfirm(this, 'Are you sure you want to submit these results to the Headmaster? Once submitted, you will not be able to edit them until they are returned.', {okClass: 'btn-success', okText: 'Submit', icon: 'bi-send-check'});">
     @csrf
-    <button class="btn btn-outline-primary" @if($missingTotal > 0) disabled title="Fill in every mark first" @endif>
+    <button class="btn btn-outline-primary" id="submitReviewBtn" @if($missingTotal > 0) disabled data-missing title="Fill in every mark first" @endif>
         <i class="bi bi-send me-1"></i>Submit for Headmaster Review
     </button>
 </form>
@@ -127,6 +134,27 @@
         </li>
         @endforeach
     </ul>
+</div>
+@endif
+
+@if(!$locked)
+{{-- Asked when the teacher tries to leave the page with marks that are not saved yet. --}}
+<div class="modal fade" id="marksLeaveModal" tabindex="-1" aria-labelledby="marksLeaveTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content app-confirm-modal">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2" id="marksLeaveTitle">
+          <i class="bi bi-exclamation-triangle-fill text-warning"></i><span>Leave without saving?</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">You have <strong id="marksLeaveCount">0</strong> mark(s) that are not saved yet. If you leave now, they will be lost.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger" id="marksLeaveBtn">Leave without saving</button>
+        <button type="button" class="btn btn-success" id="marksLeaveSaveBtn"><i class="bi bi-save me-1"></i>Save marks</button>
+      </div>
+    </div>
+  </div>
 </div>
 @endif
 

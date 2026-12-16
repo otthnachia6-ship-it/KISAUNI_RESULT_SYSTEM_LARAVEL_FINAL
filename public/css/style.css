@@ -429,6 +429,28 @@ body {
 .marks-table { table-layout: fixed; width: 100%; }
 .marks-table th, .marks-table td { overflow-wrap: break-word; }
 .marks-table .score-input { width: 100%; min-width: 0; }
+/* Safe marks entry (script.js initMarksSafety): the name column stays visible when the table
+   scrolls sideways, the row being typed in is blue, changed boxes yellow, invalid ones red. */
+.marks-table .marks-name { position: sticky; left: 0; z-index: 2; box-shadow: 6px 0 8px -6px rgba(15,23,42,.18); }
+.marks-table thead th.marks-name { z-index: 3; }
+.marks-table td.marks-name { background-color: #fff; }
+.marks-table tr.is-active-row > td { background-color: #eff6ff; }
+.marks-table tr.is-active-row > td.marks-name { background-color: #dbeafe; }
+.marks-table .score-input.is-changed { background-color: #fffbeb; border-color: #f59e0b; }
+.marks-table .score-input.mark-invalid { background-color: #fef2f2; border-color: #dc2626; color: #b91c1c; font-weight: 600; }
+.marks-savebar {
+    position: sticky; bottom: 0; z-index: 5; margin-top: 1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap;
+    padding: .75rem 1rem; background: rgba(255,255,255,.97); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 -8px 20px rgba(15,23,42,.06);
+}
+.marks-savebar-status { display: flex; align-items: center; gap: .6rem; font-weight: 600; font-size: .92rem; color: #166534; }
+.marks-savebar-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #16a34a; }
+.marks-savebar[data-state="dirty"] .marks-savebar-status { color: #92400e; }
+.marks-savebar[data-state="dirty"] .marks-savebar-dot { background: #f59e0b; }
+.marks-savebar[data-state="invalid"] .marks-savebar-status { color: #b91c1c; }
+.marks-savebar[data-state="invalid"] .marks-savebar-dot { background: #dc2626; }
+.marks-savebar[data-state="clean"] #marksSaveBtn { opacity: .65; }
 
 .btn { transition: background-color .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease; }
 .btn:active { transform: translateY(1px); }

@@ -72,7 +72,8 @@ function recalcRow(studentId) {
     let total = 0, count = 0;
     inputs.forEach((inp) => {
         const v = parseFloat(inp.value);
-        if (!isNaN(v)) { total += v; count += 1; }
+        // A mark the browser rejects (e.g. 120, or not a number) is shown in red and left out of the total.
+        if (!isNaN(v) && (!inp.validity || inp.validity.valid)) { total += v; count += 1; }
     });
     const avg = count ? total / count : null;
     const totalCell = document.getElementById(`total-${studentId}`);
@@ -95,9 +96,175 @@ function initMarksEntry() {
     });
 }
 
+// ---------------------------------------------------------------------
+// SAFE MARKS ENTRY (marks.blade.php, only while the sheet can be edited)
+// ---------------------------------------------------------------------
+// 1. The mouse wheel never changes a mark (the box loses focus instead).
+// 2. Unsaved marks are never lost silently: leaving asks first, closing the tab
+//    shows the browser's warning, and the idle sign-out saves them first.
+// 3. The Save bar at the bottom shows unsaved changes and invalid marks.
+// 4. Enter moves down to the next pupil, same subject (like Excel).
+// 5. Changed boxes turn yellow, invalid ones red; the row being typed in is blue.
+function sameScore(a, b) {
+    a = String(a).trim();
+    b = String(b).trim();
+    if (a === "" || b === "") return a === b;
+    return Math.abs(parseFloat(a) - parseFloat(b)) < 1e-9;
+}
+
+function initMarksSafety() {
+    const form = document.getElementById("marksForm");
+    if (!form || !form.hasAttribute("data-marks-editable")) return;
+    const inputs = Array.from(form.querySelectorAll(".score-input:not([disabled])"));
+    if (!inputs.length) return;
+
+    const bar = document.getElementById("marksSaveBar");
+    const barText = document.getElementById("marksSaveText");
+    const saveBtn = document.getElementById("marksSaveBtn");
+    const submitReviewBtn = document.getElementById("submitReviewBtn");
+    const modalEl = document.getElementById("marksLeaveModal");
+    const cleanText = barText ? barText.textContent : "";
+    let leavingOnPurpose = false;
+    let pendingLeave = null;
+
+    function isInvalid(inp) {
+        return !!(inp.validity && !inp.validity.valid);
+    }
+    function isChanged(inp) {
+        return (inp.validity && inp.validity.badInput) || !sameScore(inp.value, inp.defaultValue);
+    }
+    function counts() {
+        let changed = 0, invalid = 0;
+        inputs.forEach((inp) => {
+            if (isChanged(inp)) changed++;
+            if (isInvalid(inp)) invalid++;
+        });
+        return { changed, invalid };
+    }
+
+    function refresh() {
+        inputs.forEach((inp) => {
+            const bad = isInvalid(inp);
+            inp.classList.toggle("mark-invalid", bad);
+            inp.classList.toggle("is-changed", !bad && isChanged(inp));
+        });
+        const c = counts();
+        let state = "clean", text = cleanText;
+        if (c.invalid > 0) {
+            state = "invalid";
+            text = c.invalid + " mark(s) are not valid (0 to 100, whole or half marks). Fix them to save.";
+        } else if (c.changed > 0) {
+            state = "dirty";
+            text = c.changed + " unsaved change(s)";
+        }
+        if (bar) bar.dataset.state = state;
+        if (barText) barText.textContent = text;
+        if (saveBtn) saveBtn.disabled = c.invalid > 0;
+        if (submitReviewBtn && !submitReviewBtn.hasAttribute("data-missing")) {
+            submitReviewBtn.disabled = c.changed > 0;
+            submitReviewBtn.title = c.changed > 0 ? "Save your changes first" : "";
+        }
+        return c;
+    }
+
+    function setActiveRow(row) {
+        form.querySelectorAll(".marks-table tr.is-active-row").forEach((tr) => {
+            if (tr !== row) tr.classList.remove("is-active-row");
+        });
+        if (row) row.classList.add("is-active-row");
+    }
+
+    inputs.forEach((inp) => {
+        inp.addEventListener("input", refresh);
+        // A focused number box would change its value when the page is scrolled with the wheel.
+        inp.addEventListener("wheel", () => {
+            if (document.activeElement === inp) inp.blur();
+        }, { passive: true });
+        inp.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" || e.isComposing) return;
+            e.preventDefault(); // Enter no longer submits the whole sheet
+            const next = form.querySelector(
+                '.score-input[data-row="' + (parseInt(inp.dataset.row, 10) + 1) + '"][data-col="' + inp.dataset.col + '"]:not([disabled])'
+            );
+            if (next) next.focus();
+        });
+        inp.addEventListener("focus", () => setActiveRow(inp.closest("tr")));
+        inp.addEventListener("blur", (e) => {
+            if (!e.relatedTarget || !e.relatedTarget.classList || !e.relatedTarget.classList.contains("score-input")) {
+                setActiveRow(null);
+            }
+        });
+    });
+
+    form.addEventListener("submit", () => { leavingOnPurpose = true; });
+    document.querySelectorAll("form").forEach((f) => {
+        if (f !== form && f.id !== "logoutForm") f.addEventListener("submit", () => { leavingOnPurpose = true; });
+    });
+
+    // Closing the tab, reloading or the browser's Back button: the browser's own warning.
+    window.addEventListener("beforeunload", (e) => {
+        if (leavingOnPurpose || counts().changed === 0) return;
+        e.preventDefault();
+        e.returnValue = "";
+    });
+
+    function askBeforeLeaving(go) {
+        const c = counts();
+        if (leavingOnPurpose || c.changed === 0 || !modalEl || !window.bootstrap) return false;
+        pendingLeave = go;
+        const countEl = document.getElementById("marksLeaveCount");
+        if (countEl) countEl.textContent = String(c.changed);
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        return true;
+    }
+
+    // Links inside the system (menu, Back, breadcrumbs...).
+    document.addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+        const href = a.getAttribute("href");
+        if (!href || href.charAt(0) === "#" || href.indexOf("javascript:") === 0) return;
+        if (askBeforeLeaving(() => { window.location.href = a.href; })) e.preventDefault();
+    }, true);
+
+    // The Logout button in the menu.
+    const logoutForm = document.getElementById("logoutForm");
+    if (logoutForm) {
+        logoutForm.addEventListener("submit", (e) => {
+            if (askBeforeLeaving(() => { leavingOnPurpose = true; logoutForm.submit(); })) e.preventDefault();
+        });
+    }
+
+    document.getElementById("marksLeaveBtn")?.addEventListener("click", () => {
+        leavingOnPurpose = true;
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        if (pendingLeave) pendingLeave();
+    });
+    document.getElementById("marksLeaveSaveBtn")?.addEventListener("click", () => {
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        pendingLeave = null;
+        const firstBad = inputs.find(isInvalid);
+        if (firstBad) { firstBad.focus(); return; }
+        leavingOnPurpose = true;
+        if (form.requestSubmit) form.requestSubmit(saveBtn || undefined); else form.submit();
+    });
+
+    // Used by the idle sign-out: save unsaved marks in the background first.
+    window.saveMarksBeforeIdleLogout = function () {
+        if (counts().changed === 0) return Promise.resolve();
+        leavingOnPurpose = true;
+        return fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin" })
+            .catch(() => {});
+    };
+
+    refresh();
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     initGenderDetect();
     initMarksEntry();
+    initMarksSafety();
     idleTimeoutInit();
 
     // show/hide password toggle (eye icon) - login form and anywhere else
@@ -246,6 +413,7 @@ function idleTimeoutInit() {
     let lastActivity = Date.now();
     let lastPing = 0;
     let warningShown = false;
+    let signingOut = false;
 
     function pingServer() {
         const now = Date.now();
@@ -272,12 +440,25 @@ function idleTimeoutInit() {
     setInterval(function () {
         const idleFor = Date.now() - lastActivity;
         if (idleFor >= IDLE_MS) {
+            if (signingOut) return;
+            signingOut = true;
             // Logout is POST-only (CSRF protected): submit the sidebar's logout form.
-            const logoutForm = document.getElementById("logoutForm");
-            if (logoutForm) {
-                logoutForm.submit();
+            function signOut() {
+                const logoutForm = document.getElementById("logoutForm");
+                if (logoutForm) {
+                    logoutForm.submit();
+                } else {
+                    window.location.href = "/login";
+                }
+            }
+            // On the marks page, unsaved marks are saved first (waiting at most 8 seconds).
+            if (typeof window.saveMarksBeforeIdleLogout === "function") {
+                Promise.race([
+                    window.saveMarksBeforeIdleLogout(),
+                    new Promise((resolve) => setTimeout(resolve, 8000)),
+                ]).then(signOut, signOut);
             } else {
-                window.location.href = "/login";
+                signOut();
             }
         } else if (idleFor >= IDLE_MS - WARN_MS) {
             warningShown = true;
