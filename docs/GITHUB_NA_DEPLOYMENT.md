@@ -86,3 +86,15 @@ Server ya sasa (Velrix) inaendesha `deploy/velrix/update.sh` kila dakika 5. Mtir
 ili kudeploy bila kusubiri majaribio, kisha ilifute tena baadaye.
 
 Kabla ya kupush, unaweza kuendesha majaribio hapa kwako: `C:\xampp\php\php.exe artisan test`.
+
+## H. KUJIKAGUA BAADA YA DEPLOY NA KURUDI NYUMA (rollback)
+Kabla ya kila deploy, `update.sh` inahifadhi nakala ya code inayofanya kazi kwenye `/srv/site/.rollback`
+(bila `storage/`, `.env` wala picha zilizopakiwa; database haiguswi kamwe). Baada ya deploy inakagua:
+1. PHP inaweza kuanzisha Laravel (`php artisan --version`);
+2. `APP_URL/login` inajibu 200 - kipimo hiki kinatumika tu kama toleo la zamani lilikipita kutoka kwenye
+   server (si wakati wa maintenance mode).
+
+Hatua yoyote ikishindwa (kunakili faili, `composer install`) au mfumo usipojibu, nakala inarudishwa yenyewe
+na log inaandika `DEPLOY FAILED ... rolling back` kisha `ROLLED BACK`. Commit hiyo haijaribiwi tena;
+rekebisha kosa na push commit mpya. Ukiona `ROLLED BACK, BUT THE SITE STILL DOES NOT ANSWER`, angalia mfumo mara moja.
+Nakala ya `.rollback` inachukua nafasi ya takriban MB 90 (hasa `vendor/`) na inaandikwa upya kila deploy.

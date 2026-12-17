@@ -45,6 +45,8 @@ _deployment_archive/
 .deployed_sha
 .ci_note
 .deploy_skip_tests
+.deploy_failed_sha
+/.rollback/
 .deploy.lock/
 /.src/
 

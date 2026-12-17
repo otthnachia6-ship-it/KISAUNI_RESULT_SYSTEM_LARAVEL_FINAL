@@ -3,7 +3,9 @@
 # Kisauni Result System - auto-deploy for the Velrix panel.
 #
 # Checks GitHub for a new commit on main and, only if there is one AND its tests
-# have passed on GitHub, downloads it, installs dependencies and rebuilds caches. Meant to run from the panel's
+# have passed on GitHub, downloads it, installs dependencies and rebuilds caches.
+# After the deploy it checks that the site answers, and puts the previous code back
+# by itself if it does not (see "Health check + automatic rollback"). Meant to run from the panel's
 # Scheduled tasks (cron) every few minutes, so a `git push` reaches the live
 # site by itself - the same behaviour the old server had.
 #
@@ -23,7 +25,7 @@ set -euo pipefail
 # and stop half-way. Keep the braces and the final exit when editing this script.
 {
 
-APP_DIR="/srv/site"
+APP_DIR="${KISAUNI_APP_DIR:-/srv/site}"   # the variable is only for testing a copy
 REPO="otthnachia6-ship-it/KISAUNI_RESULT_SYSTEM_LARAVEL_FINAL"
 BRANCH="main"
 SHA_FILE="${APP_DIR}/.deployed_sha"
@@ -55,6 +57,13 @@ fi
 local_sha=$(cat "${SHA_FILE}" 2>/dev/null || echo none)
 if [ "${remote_sha}" = "${local_sha}" ]; then
     exit 0   # already up to date, nothing to do
+fi
+
+# A commit that was deployed, failed its health check and was rolled back is not tried
+# again every 5 minutes; the next pushed commit is.
+FAILED_FILE="${APP_DIR}/.deploy_failed_sha"
+if [ "${remote_sha}" = "$(cat "${FAILED_FILE}" 2>/dev/null || true)" ]; then
+    exit 0
 fi
 
 # Deploy only a commit whose GitHub "Tests" workflow (.github/workflows/tests.yml) has
@@ -103,26 +112,95 @@ fi
 
 echo "$(date '+%F %T') new commit ${remote_sha} (was ${local_sha}) - deploying"
 
+# ---------------------------------------------------------------------------
+# Health check + automatic rollback.
+# Before a deploy the code that works now is copied to .rollback (storage/, .env and
+# uploads are never part of it). After the deploy the site must answer: PHP must start
+# Laravel, and APP_URL/login must answer 200. If any step fails or the site does not
+# answer, the copy is put back and the failed commit is not tried again until a newer
+# commit is pushed. The database is never touched.
+# ---------------------------------------------------------------------------
+ROLLBACK_DIR="${APP_DIR}/.rollback"
+HEALTH_URL="$(grep -E '^APP_URL=' "${APP_DIR}/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'\r" || true)"
+HEALTH_URL="${HEALTH_URL%/}/login"
+
+http_ok() {
+    local code
+    code=$(curl -s -L --max-redirs 3 -o /dev/null -w '%{http_code}' --max-time 20 \
+        -H 'User-Agent: kisauni-deploy-check' "${HEALTH_URL}" 2>/dev/null || true)
+    [ "${code}" = "200" ]
+}
+site_ok() {
+    php artisan --version >/dev/null 2>&1 || { echo "$(date '+%F %T') check: PHP could not start Laravel"; return 1; }
+    [ "${HTTP_CHECK}" = "yes" ] || return 0
+    local i
+    for i in 1 2 3; do
+        http_ok && return 0
+        sleep 5
+    done
+    echo "$(date '+%F %T') check: ${HEALTH_URL} did not answer 200"
+    return 1
+}
+
+# Use the web check only if the version running now passes it from this server. If even
+# the working site does not answer here (maintenance mode, no route from the server to
+# its own address...), a failed check would say nothing about the new version.
+HTTP_CHECK="no"
+if [ -e "${APP_DIR}/storage/framework/down" ]; then
+    echo "$(date '+%F %T') maintenance mode is ON - only the PHP check is used"
+elif [ "${HEALTH_URL}" = "/login" ]; then
+    echo "$(date '+%F %T') APP_URL is not set in .env - only the PHP check is used"
+elif http_ok; then
+    HTTP_CHECK="yes"
+else
+    echo "$(date '+%F %T') ${HEALTH_URL} does not answer 200 even before the deploy - only the PHP check is used"
+fi
+
+# The code that works now (no storage, no .env, no state files).
+rm -rf "${ROLLBACK_DIR}" && mkdir "${ROLLBACK_DIR}"
+tar -C "${APP_DIR}" --exclude=./storage --exclude=./.env --exclude=./.rollback --exclude=./.src \
+    --exclude=./.deploy.lock --exclude=./.deployed_sha --exclude=./.ci_note --exclude=./.deploy_failed_sha \
+    --exclude=./.deploy_skip_tests -cf - . | tar -C "${ROLLBACK_DIR}" -xf -
+
 rm -rf .src && mkdir .src
 curl -fsSL -H 'User-Agent: kisauni-deploy' \
     "https://codeload.github.com/${REPO}/tar.gz/${remote_sha}" | tar -xz -C .src --strip-components=1
-cp -a .src/. "${APP_DIR}/"
-rm -rf .src
 
-COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
-php artisan optimize:clear
+# Every step is checked by hand: errexit does not apply inside a function used in "if".
+deploy_steps() {
+    cp -a .src/. "${APP_DIR}/" || { echo "$(date '+%F %T') step failed: copying the new files"; return 1; }
+    COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction \
+        || { echo "$(date '+%F %T') step failed: composer install"; return 1; }
+    php artisan optimize:clear || { echo "$(date '+%F %T') step failed: optimize:clear"; return 1; }
+    # Faster pages; if caching fails the site still works uncached.
+    if php artisan optimize; then
+        echo "$(date '+%F %T') caches rebuilt"
+    else
+        echo "$(date '+%F %T') WARNING: php artisan optimize failed - running without caches"
+        php artisan optimize:clear || true
+    fi
+    return 0
+}
 
-# Rebuild the config / route / view caches so pages load faster. If that fails for any
-# reason, drop the caches again: the site then runs uncached (slower, but always working).
-if php artisan optimize; then
-    echo "$(date '+%F %T') caches rebuilt"
-else
-    echo "$(date '+%F %T') WARNING: php artisan optimize failed - running without caches"
-    php artisan optimize:clear || true
+if deploy_steps && site_ok; then
+    rm -rf .src
+    rm -f "${FAILED_FILE}"
+    echo "${remote_sha}" > "${SHA_FILE}"
+    echo "$(date '+%F %T') deployed ${remote_sha} OK"
+    exit 0
 fi
 
-echo "${remote_sha}" > "${SHA_FILE}"
-echo "$(date '+%F %T') deployed ${remote_sha} OK"
-
+# Put the working code back.
+echo "$(date '+%F %T') DEPLOY FAILED for ${remote_sha} - rolling back to ${local_sha}"
+rm -rf .src
+tar -C "${ROLLBACK_DIR}" -cf - . | tar -C "${APP_DIR}" -xf -
+php artisan optimize:clear >/dev/null 2>&1 || true
+php artisan optimize >/dev/null 2>&1 || php artisan optimize:clear >/dev/null 2>&1 || true
+echo "${remote_sha}" > "${FAILED_FILE}"
+if site_ok; then
+    echo "$(date '+%F %T') ROLLED BACK: the site runs ${local_sha} again. ${remote_sha} will not be tried again; push a fixed commit."
+else
+    echo "$(date '+%F %T') ROLLED BACK, BUT THE SITE STILL DOES NOT ANSWER - please check it now"
+fi
 exit 0
 }
